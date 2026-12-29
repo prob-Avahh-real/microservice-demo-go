@@ -70,8 +70,8 @@ func TestDeterministicE2E(t *testing.T) {
 		if over.Data.Status != api.StatusRejected {
 			t.Fatalf("25 units should be rejected, got %+v", over.Data)
 		}
-		inv := getJSON(t, "http://localhost:8082/diagnostics/config")
-		ord := getJSON(t, "http://localhost:8081/diagnostics/config")
+		inv := getJSON(t, "http://127.0.0.1:8082/diagnostics/config")
+		ord := getJSON(t, "http://127.0.0.1:8081/diagnostics/config")
 		if inv["data"].(map[string]any)["configServerPropertySourcePresent"] != true {
 			t.Fatalf("inventory did not load config-server: %v", inv)
 		}
@@ -160,16 +160,16 @@ func TestDeterministicE2E(t *testing.T) {
 	t.Run("interrupted saga is recovered in process", func(t *testing.T) {
 		resetState(t)
 		before := inventoryAvailable(t, "MONITOR")
-		mustPOST(t, "http://localhost:8081/orders/chaos?interruptAfterDeduct=true")
+		mustPOST(t, "http://127.0.0.1:8081/orders/chaos?interruptAfterDeduct=true")
 		res := postOrder(t, "MONITOR", 1, "e2e-recover-01", "")
-		mustPOST(t, "http://localhost:8081/orders/chaos?interruptAfterDeduct=false")
+		mustPOST(t, "http://127.0.0.1:8081/orders/chaos?interruptAfterDeduct=false")
 		if res.Data.Status != api.StatusPending {
 			t.Fatalf("expected PENDING after interrupt, got %+v", res.Data)
 		}
 		deadline := time.Now().Add(8 * time.Second)
 		var recovered api.OrderResult
 		for time.Now().Before(deadline) {
-			got := getJSON(t, "http://localhost:8081/orders/"+res.Data.OrderNo)
+			got := getJSON(t, "http://127.0.0.1:8081/orders/"+res.Data.OrderNo)
 			raw, _ := json.Marshal(got["data"])
 			_ = json.Unmarshal(raw, &recovered)
 			if recovered.Status == api.StatusCreated {
@@ -255,11 +255,11 @@ func TestDeterministicE2E(t *testing.T) {
 
 	t.Run("prometheus metrics and discovery registry", func(t *testing.T) {
 		for _, url := range []string{
-			"http://localhost:8888/metrics",
-			"http://localhost:8761/metrics",
-			"http://localhost:8080/metrics",
-			"http://localhost:8081/metrics",
-			"http://localhost:8082/metrics",
+			"http://127.0.0.1:8888/metrics",
+			"http://127.0.0.1:8761/metrics",
+			"http://127.0.0.1:8080/metrics",
+			"http://127.0.0.1:8081/metrics",
+			"http://127.0.0.1:8082/metrics",
 		} {
 			body := getRaw(t, url)
 			if !strings.Contains(body, "http_requests_total") && !strings.Contains(body, "go_goroutines") {
@@ -268,7 +268,7 @@ func TestDeterministicE2E(t *testing.T) {
 		}
 		deadline := time.Now().Add(10 * time.Second)
 		for time.Now().Before(deadline) {
-			body := getJSON(t, "http://localhost:8761/v1/services")
+			body := getJSON(t, "http://127.0.0.1:8761/v1/services")
 			data, _ := body["data"].(map[string]any)
 			if _, ok1 := data[api.ServiceOrder]; ok1 {
 				if _, ok2 := data[api.ServiceInventory]; ok2 {
@@ -320,14 +320,15 @@ func startCluster(t *testing.T) *cluster {
 		cmd.Stderr = f
 		cmd.Env = append(os.Environ(),
 			"CONFIG_DIR="+filepath.Join(root, "configs"),
-			"CONFIG_SERVER_URL=http://localhost:8888",
-			"DISCOVERY_URL=http://localhost:8761",
+			"CONFIG_SERVER_URL=http://127.0.0.1:8888",
+			"DISCOVERY_URL=http://127.0.0.1:8761",
+			"SERVICE_HOST=127.0.0.1",
 		)
 		if err := cmd.Start(); err != nil {
 			t.Fatalf("start %s: %v", name, err)
 		}
 		c.cmds = append(c.cmds, cmd)
-		waitHealthy(t, "http://localhost:"+ports[name]+"/healthz", 20*time.Second)
+		waitHealthy(t, "http://127.0.0.1:"+ports[name]+"/healthz", 20*time.Second)
 	}
 	waitHealthy(t, gateway()+"/api/inventory/APPLE", 20*time.Second)
 	return c
@@ -364,8 +365,8 @@ func waitHealthy(t *testing.T, url string, timeout time.Duration) {
 
 func resetState(t *testing.T) {
 	t.Helper()
-	mustPOST(t, "http://localhost:8081/orders/_reset")
-	mustPOST(t, "http://localhost:8082/inventory/_reset")
+	mustPOST(t, "http://127.0.0.1:8081/orders/_reset")
+	mustPOST(t, "http://127.0.0.1:8082/inventory/_reset")
 	mustPOST(t, gateway()+"/api/inventory/chaos?enabled=false")
 	mustPOST(t, gateway()+"/api/inventory/chaos/timeout-after-deduct?enabled=false")
 	mustPOST(t, gateway()+"/api/orders/chaos?failAfterDeduct=false")
@@ -484,7 +485,7 @@ func mustPOST(t *testing.T, url string) {
 	}
 }
 
-func gateway() string { return "http://localhost:8080" }
+func gateway() string { return "http://127.0.0.1:8080" }
 
 func repoRoot(t *testing.T) string {
 	t.Helper()

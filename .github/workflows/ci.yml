@@ -36,6 +36,7 @@ jobs:
           unformatted="$(gofmt -l .)"
           if [ -n "$unformatted" ]; then
             echo "$unformatted"
+            echo "gofmt reported files that differ from canonical formatting"
             exit 1
           fi
 
