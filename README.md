@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/prob-Avahh-real/microservice-demo-go/actions/workflows/ci.yml/badge.svg)](https://github.com/prob-Avahh-real/microservice-demo-go/actions/workflows/ci.yml)
 
-Zero-dependency 5-service Go rewrite of the Java 21 / Spring Cloud reference [prob-Avahh-real/microservice-demo](https://github.com/prob-Avahh-real/microservice-demo).
+Zero-dependency 5-service Go rewrite of the Java 21 / Spring Cloud reference [prob-Avahh-real/microservice-demo-java](https://github.com/prob-Avahh-real/microservice-demo-java).
 
 This repository keeps the same ports, HTTP contracts, saga states, chaos switches, and failure semantics, and implements them with idiomatic Go 1.23+: `context.Context` cancellation, `log/slog` JSON logs, graceful shutdown, Prometheus metrics, and race-tested concurrency.
 
@@ -115,4 +115,4 @@ The E2E suite starts all five processes and checks happy-path deduction, idempot
 
 Guarantees last only while the processes live. State is in-memory: a restart drops orders, stock, ledger rows, and idempotency keys. Chaos and `_reset` endpoints are unauthenticated and intended for local demo use.
 
-Original Java 21 / Spring Cloud version: [prob-Avahh-real/microservice-demo](https://github.com/prob-Avahh-real/microservice-demo).
+Original Java 21 / Spring Cloud version: [prob-Avahh-real/microservice-demo-java](https://github.com/prob-Avahh-real/microservice-demo-java).
