@@ -1,0 +1,8 @@
+{
+  "demo": {
+    "info": {
+      "owner": "microservice-demo-go",
+      "config-fingerprint": "from-config-server"
+    }
+  }
+}

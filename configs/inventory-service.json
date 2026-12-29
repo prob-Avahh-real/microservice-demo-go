@@ -1,0 +1,12 @@
+{
+  "demo": {
+    "inventory": {
+      "low-stock-threshold": 5,
+      "max-deduct-per-request": 50
+    },
+    "chaos": {
+      "delay-millis": 500,
+      "timeout-after-deduct-millis": 2000
+    }
+  }
+}

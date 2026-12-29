@@ -1,0 +1,10 @@
+{
+  "demo": {
+    "gateway": {
+      "routes": [
+        {"id": "order-service", "prefix": "/api/orders", "service": "order-service", "strip": "/api"},
+        {"id": "inventory-service", "prefix": "/api/inventory", "service": "inventory-service", "strip": "/api"}
+      ]
+    }
+  }
+}
